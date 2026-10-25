@@ -481,14 +481,17 @@ The target is Lighthouse ≥ 90 on mobile for Performance, Accessibility, Best P
 - **The app starts after the first paint:** a prerendered page loads `/boot.js`, which imports the app's entry once the page has painted, so the styles and fonts get the connection first; each page links its route's stylesheets directly. Pages without prerendered markup (peak and range pages, any other path via `app.html`) load the app's module and preload their route's chunk in the usual way.
 - **No layout shift:** the skeletons reserve the loaded cards' heights and choose carousel or grid in CSS; region chips show their names (`REGION_NAMES`, checked against the seed) with counts pending until the data arrives.
 - **Payload:** routes are code-split; the map's context land loads after the countries; Material Symbols is subset to the icons used (≈24 KiB); fonts are self-hosted Latin subsets; API time series are capped and pre-aggregated in SQL; images have explicit dimensions; `flagcdn.com` is preconnected.
-- **Measured** on the live site (`LIGHTHOUSE_URL=https://baralaafrika.netlify.app npm run lighthouse`, mobile, 2026-10-21):
+- **Measured** on the live site (`LIGHTHOUSE_URL=https://baralaafrika.netlify.app npm run lighthouse`, mobile, 2026-10-25):
 
   | Page | Performance | Accessibility | Best Practices | SEO | LCP |
   |---|---|---|---|---|---|
-  | `/` | 92 | 100 | 100 | 100 | 1.1 s |
-  | `/countries` | 98 | 100 | 100 | 100 | 1.1 s |
+  | `/` | 93 | 100 | 100 | 100 | 1.1 s |
+  | `/countries` | 99 | 100 | 100 | 100 | 1.1 s |
   | `/harim` | 98 | 100 | 100 | 100 | 1.1 s |
-  | `/dhahabu` | 99 | 100 | 100 | 100 | 1.1 s |
+  | `/dhahabu` | 99 | 100 | 100 | 100 | 1.3 s |
+  | `/vinara` | 100 | 100 | 96 | 100 | 1.1 s |
+
+  `/vinara`'s Best Practices score reflects a Content Security Policy report: the page's bundle carried zod, whose start-up probe for `Function()` the policy blocks. Its constants now come from the zod-free `vinaraConstants.ts`, as Harim's and Dhahabu's do (`scripts/sharedModules.test.ts` keeps it so), which removes the probe and cuts the page's bundle from 135 kB to 44 kB.
 
   CLS stays under 0.03 and TBT under 300 ms. The local production build (2026-10-24) scores 96–97 for Performance and 100 for Accessibility, Best Practices and SEO on all five pages, `/vinara` included (LCP about 2 s, without the CDN's compression).
 

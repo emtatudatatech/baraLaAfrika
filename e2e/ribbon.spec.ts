@@ -75,14 +75,44 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-17T12:00:00Z'));
 });
 
+/** The home page's datasets (ROUTE_DATA.home in app/router.tsx). */
+const HOME_DATASETS = [
+  'symbology-pdf',
+  'boundaries-natural-earth',
+  'flags-flagpedia',
+  'vinara-wdi',
+  'vinara-leaders',
+  'vinara-elections',
+];
+
+const DAY = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 test('reference pages show live "as of" dates and refresh times from /api/coverage', async ({
   page,
+  request,
   isMobile,
 }) => {
+  // The newest "as of" among the page's datasets, as the API reports it (it moves whenever a
+  // seed is refreshed or approved, so it is read rather than written into the test).
+  const coverage = (await (
+    await request.get(`/api/coverage?datasets=${HOME_DATASETS.join(',')}`)
+  ).json()) as { datasets: { asOf: string }[] };
+  const newest =
+    coverage.datasets
+      .map((d) => d.asOf)
+      .sort()
+      .at(-1) ?? '';
+  expect(newest).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   await page.goto('/');
   const ribbon = ribbonOf(page);
-  // The newest "as of" among the page's datasets: the leaders and elections approved 22 Oct.
-  await expect(ribbon.getByTestId('ribbon-as-of')).toHaveText('as of 22 Oct 2026');
+  await expect(ribbon.getByTestId('ribbon-as-of')).toHaveText(
+    `as of ${DAY.format(new Date(`${newest}T00:00:00Z`))}`,
+  );
   if (!isMobile) {
     await expect(ribbon).toContainText('Boundaries: Natural Earth');
     await expect(ribbon).toContainText('Refreshed 2 days ago');

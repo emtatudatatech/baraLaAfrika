@@ -80,7 +80,12 @@ jobs:
 
       # Leaders and elections: changes are never approved here; they wait in
       # data/politics_review_report.md until the owner approves them (politics --approve).
+      # A curated note or override whose quote has left its source stops this step before it
+      # writes anything, so the load below still runs, with the approved records as committed;
+      # the last step then fails the job so the curation gets fixed.
       - name: Refresh leaders and elections (weekly)
+        id: politics
+        continue-on-error: true
         run: uv run python -m pipelines politics --refresh
 
       # Vinara's indicators: projections and future years are refused, and validation failures
@@ -140,3 +145,9 @@ jobs:
           else
             echo "Data changed; NETLIFY_BUILD_HOOK is not set, so no rebuild was triggered."
           fi
+
+      - name: Fail if leaders and elections need a curation fix
+        if: steps.politics.outcome == 'failure'
+        run: |
+          echo "::error::Leaders and elections were not refreshed: a curated note or override no longer matches its source (see the 'Refresh leaders and elections' step). Everything else was loaded, and the site keeps the approved leaders and elections. Update pipelines/africa_pipelines/reference/politics_curation.json and commit."
+          exit 1

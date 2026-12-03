@@ -223,7 +223,7 @@ The pipelines run from the repo root (`uv run python -m pipelines --help`); see 
 
 - **Leaders:** the office the list marks as holding executive power comes first, then the other of head of state and head of government where it is a different person. Each is labelled transitional or de facto where the list says so, and carries the Wikidata item read from the person's article. Wikidata's own head-of-state and head-of-government statements are compared, and differences are reported.
 - **Elections:** the next election that decides the executive. That is the presidential election where the executive president is directly elected, otherwise the legislative election. A month or year alone is the list's latest possible date and is stored as its last day, with its precision. `election_status()` (migration `0012_politics.sql`) gives "Election within 12 months", "No election within 12 months" or "No date set" from today's date whenever it is read.
-- **Curation:** `pipelines/africa_pipelines/reference/politics_curation.json` holds country names as the lists spell them, the executive override for Sudan's collective council, Eritrea's lack of elections, and short notes (Somalia's disputed presidency, Libya's and Sudan's rival authorities, Cabo Verde's acting president, the monarchies). Every note and override rests on quotes from the lists, which each run re-checks.
+- **Curation:** `pipelines/africa_pipelines/reference/politics_curation.json` holds country names as the lists spell them, the executive override for Sudan's collective council, Eritrea's lack of elections, and short notes (Somalia's disputed presidency, Libya's and Sudan's rival authorities, the monarchies). Every note and override rests on quotes from the lists, which each run re-checks: when a quote leaves its list, the run stops and names it, so a note never outlives what it describes (remove or update it in the curation file).
 - **Approval:** the site shows the snapshot in `reference/politics_approved.json`. Every run lists the differences from it in `data/politics_review_report.md`, and `load` keeps the approved records until `politics --approve` records new ones. The weekly refresh never approves.
 - **Database:** `country_leaders` and `country_elections`, with `election_status(next_date, today)`.
 
@@ -283,7 +283,7 @@ How the extraction works and where its judgement calls live:
 
 ### Scheduled refresh
 
-`.github/workflows/data-refresh.yml` runs every Monday at 03:17 UTC (and on demand): `migrate` → `flags --refresh` → `mountains --refresh`, the gold steps and `indicators --refresh` (first Monday of the month, or on a manual run; gold production only on a manual run), `fx --refresh` (weekly), `politics --refresh` (weekly; changes wait for approval) → `load` → `status`, then calls the Netlify build hook if `load` changed any rows. If upstream data changed the generated seeds, the run warns and uploads them (with the colour, mountain, gold, indicator, exchange-rate and politics reports) as the `refreshed-data` artifact for you to review and commit; the approved region colours are never replaced automatically. Repository secrets: `DATABASE_URL_WRITE` (required), `COMTRADE_API_KEY` (for gold trade; without it the step is skipped with a warning) and `NETLIFY_BUILD_HOOK` (optional).
+`.github/workflows/data-refresh.yml` runs every Monday at 03:17 UTC (and on demand): `migrate` → `flags --refresh` → `mountains --refresh`, the gold steps and `indicators --refresh` (first Monday of the month, or on a manual run; gold production only on a manual run), `fx --refresh` (weekly), `politics --refresh` (weekly; changes wait for approval) → `load` → `status`, then calls the Netlify build hook if `load` changed any rows. A politics run stopped by a stale curated quote does not hold back the rest: it writes nothing, `load` still runs with the approved leaders and elections as committed, and the job fails at the end so the curation gets fixed. If upstream data changed the generated seeds, the run warns and uploads them (with the colour, mountain, gold, indicator, exchange-rate and politics reports) as the `refreshed-data` artifact for you to review and commit; the approved region colours are never replaced automatically. Repository secrets: `DATABASE_URL_WRITE` (required), `COMTRADE_API_KEY` (for gold trade; without it the step is skipped with a warning) and `NETLIFY_BUILD_HOOK` (optional).
 
 ### Local database for tests
 
@@ -481,14 +481,17 @@ The target is Lighthouse ≥ 90 on mobile for Performance, Accessibility, Best P
 - **The app starts after the first paint:** a prerendered page loads `/boot.js`, which imports the app's entry once the page has painted, so the styles and fonts get the connection first; each page links its route's stylesheets directly. Pages without prerendered markup (peak and range pages, any other path via `app.html`) load the app's module and preload their route's chunk in the usual way.
 - **No layout shift:** the skeletons reserve the loaded cards' heights and choose carousel or grid in CSS; region chips show their names (`REGION_NAMES`, checked against the seed) with counts pending until the data arrives.
 - **Payload:** routes are code-split; the map's context land loads after the countries; Material Symbols is subset to the icons used (≈24 KiB); fonts are self-hosted Latin subsets; API time series are capped and pre-aggregated in SQL; images have explicit dimensions; `flagcdn.com` is preconnected.
-- **Measured** on the live site (`LIGHTHOUSE_URL=https://baralaafrika.netlify.app npm run lighthouse`, mobile, 2026-10-21):
+- **Measured** on the live site (`LIGHTHOUSE_URL=https://baralaafrika.netlify.app npm run lighthouse`, mobile, 2026-10-25):
 
   | Page | Performance | Accessibility | Best Practices | SEO | LCP |
   |---|---|---|---|---|---|
-  | `/` | 92 | 100 | 100 | 100 | 1.1 s |
-  | `/countries` | 98 | 100 | 100 | 100 | 1.1 s |
+  | `/` | 93 | 100 | 100 | 100 | 1.1 s |
+  | `/countries` | 99 | 100 | 100 | 100 | 1.1 s |
   | `/harim` | 98 | 100 | 100 | 100 | 1.1 s |
-  | `/dhahabu` | 99 | 100 | 100 | 100 | 1.1 s |
+  | `/dhahabu` | 99 | 100 | 100 | 100 | 1.3 s |
+  | `/vinara` | 100 | 100 | 96 | 100 | 1.1 s |
+
+  `/vinara`'s Best Practices score reflects a Content Security Policy report: the page's bundle carried zod, whose start-up probe for `Function()` the policy blocks. Its constants now come from the zod-free `vinaraConstants.ts`, as Harim's and Dhahabu's do (`scripts/sharedModules.test.ts` keeps it so), which removes the probe and cuts the page's bundle from 135 kB to 44 kB.
 
   CLS stays under 0.03 and TBT under 300 ms. The local production build (2026-10-24) scores 96–97 for Performance and 100 for Accessibility, Best Practices and SEO on all five pages, `/vinara` included (LCP about 2 s, without the CDN's compression).
 

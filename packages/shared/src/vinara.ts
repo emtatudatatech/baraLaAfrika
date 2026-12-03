@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { RegionSlugSchema } from './schemas.ts';
+import { CREDITOR_KINDS, VINARA_METRICS, VINARA_SIGNALS } from './vinaraConstants.ts';
 
 /*
  * The Vinara API contract: for each metric, the cardinal (the leading state) and the silent
@@ -10,26 +11,7 @@ import { RegionSlugSchema } from './schemas.ts';
  * are all named, never broken.
  */
 
-export const VINARA_METRICS = [
-  'population',
-  'land_area',
-  'gdp_usd',
-  'gdp_ppp',
-  'gdp_per_capita_ppp',
-  'gdp_growth',
-  'inflation',
-  'government_debt',
-  'gni_usd',
-  'currency_performance',
-  'currency_stability',
-  'military_usd',
-  'hdi',
-] as const;
-export type VinaraMetricKey = (typeof VINARA_METRICS)[number];
 export const VinaraMetricKeySchema = z.enum(VINARA_METRICS);
-
-export const VINARA_SIGNALS = ['gap_closing', 'lead_holding', 'not_enough_data'] as const;
-export type VinaraSignal = (typeof VINARA_SIGNALS)[number];
 
 const Year = z.coerce.number().int().min(1960).max(2100);
 const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -173,14 +155,6 @@ export const VinaraContextFigureSchema = z.object({
   estimate: z.boolean(),
 });
 export type VinaraContextFigure = z.infer<typeof VinaraContextFigureSchema>;
-
-export const CREDITOR_KINDS = [
-  'multilateral',
-  'bilateral',
-  'bondholders',
-  'commercial_banks',
-  'other_private',
-] as const;
 
 export const VinaraCreditorSchema = z.object({
   kind: z.enum(CREDITOR_KINDS),

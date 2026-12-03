@@ -17,6 +17,7 @@ const ZOD_FREE = [
   'harimConstants.ts',
   'goldConstants.ts',
   'goldSort.ts',
+  'vinaraConstants.ts',
 ];
 
 describe('@bla/shared modules the web app imports values from', () => {
@@ -24,7 +25,7 @@ describe('@bla/shared modules the web app imports values from', () => {
     it(`${file} does not depend on zod`, () => {
       const source = readFileSync(join(SHARED, file), 'utf8');
       expect(source).not.toMatch(/from ['"]zod['"]/);
-      expect(source).not.toMatch(/from ['"]\.\/(schemas|api|harim|gold)\.ts['"]/);
+      expect(source).not.toMatch(/from ['"]\.\/(schemas|api|harim|gold|vinara)\.ts['"]/);
     });
   }
 });

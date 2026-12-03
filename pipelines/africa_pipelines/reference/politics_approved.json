@@ -1,9 +1,9 @@
 {
   "$comment": "The leaders and elections the site shows, as approved by the project owner. Written by `python -m pipelines politics --approve` after the review report has been read.",
-  "approved_on": "2026-10-22",
+  "approved_on": "2026-12-03",
   "revisions": {
-    "wikipedia-current-leaders": 1381261657,
-    "wikipedia-next-elections": 1380886177
+    "wikipedia-current-leaders": 1388891172,
+    "wikipedia-next-elections": 1389305166
   },
   "leaders": [
     {
@@ -323,9 +323,9 @@
       "position": 1,
       "role": "head_of_state_and_government",
       "title": "President",
-      "person": "Assimi Goïta",
-      "article": "Assimi Goïta",
-      "wikidata_qid": "Q98497406",
+      "person": "Assimi Goita",
+      "article": "Assimi Goita",
+      "wikidata_qid": null,
       "executive": true,
       "transitional": false,
       "de_facto": false
@@ -1163,9 +1163,9 @@
       "iso3": "GNB",
       "decides": "presidential",
       "kind": "general",
-      "next_date": null,
-      "next_precision": null,
-      "next_article": "2026 Guinea-Bissau general election",
+      "next_date": "2028-11-30",
+      "next_precision": "month",
+      "next_article": "2028 Guinea-Bissau general election",
       "last_date": "2025-11-23",
       "last_precision": "day",
       "last_article": "2025 Guinea-Bissau presidential election"
@@ -1427,8 +1427,8 @@
       "iso3": "MWI",
       "decides": "presidential",
       "kind": "presidential",
-      "next_date": "2030-10-31",
-      "next_precision": "month",
+      "next_date": "2030-09-17",
+      "next_precision": "day",
       "next_article": null,
       "last_date": "2025-09-16",
       "last_precision": "day",
@@ -1482,9 +1482,9 @@
       "iso3": "SSD",
       "decides": "presidential",
       "kind": "general",
-      "next_date": "2026-12-22",
+      "next_date": "2027-02-11",
       "next_precision": "day",
-      "next_article": "2026 South Sudanese general election",
+      "next_article": "2027 South Sudanese general election",
       "last_date": null,
       "last_precision": null,
       "last_article": null
@@ -1504,8 +1504,8 @@
       "iso3": "TZA",
       "decides": "presidential",
       "kind": "presidential",
-      "next_date": "2030-11-30",
-      "next_precision": "month",
+      "next_date": "2030-10-29",
+      "next_precision": "day",
       "next_article": null,
       "last_date": "2025-10-29",
       "last_precision": "day",
